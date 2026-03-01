@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квиз — Подбери свой формат обучения</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1e3a8a;
+            --bright-blue: #3b82f6;
+            --light-blue: #dbeafe;
+            --primary-red: #dc2626;
+            --bright-red: #ef4444;
+            --white: #ffffff;
+            --light-gray: #f8fafc;
+            --dark: #1e293b;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: linear-gradient(135deg, var(--light-blue), #fff);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .quiz-wrapper {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .quiz-header h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+            margin-bottom: 1rem;
+        }
+
+        .quiz-header p {
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+
+        .quiz-card {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+            border: 3px solid transparent;
+            border-image: linear-gradient(135deg, var(--primary-blue), var(--primary-red)) 1;
+        }
+
+        .quiz-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--primary-red));
+        }
+
+        .quiz-progress {
+            width: 100%;
+            height: 10px;
+            background: var(--light-gray);
+            border-radius: 5px;
+            margin: 1.5rem 0 0.5rem;
+            overflow: hidden;
+            border: 2px solid var(--light-blue);
+        }
+
+        .quiz-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--bright-blue));
+            transition: width 0.4s ease;
+            border-radius: 5px;
+        }
+
+        .quiz-step-counter {
+            text-align: right;
+            font-size: 0.9rem;
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-question {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .quiz-option {
+            padding: 1rem 1.2rem;
+            background: var(--white);
+            border: 2px solid var(--primary-blue);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--dark);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--bright-blue);
+            background: linear-gradient(135deg, var(--light-blue), var(--white));
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.2);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary-red);
+            background: linear-gradient(135deg, #fee2e2, var(--white));
+            box-shadow: 0 5px 20px rgba(220, 38, 38, 0.3);
+            color: var(--primary-red);
+        }
+
+        /* SLOT MACHINE */
+        .slot-machine {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--bright-blue));
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(30, 58, 138, 0.4);
+            margin: 0 auto;
+            max-width: 350px;
+            border: 4px solid var(--primary-red);
+        }
+
+        .slot-reel {
+            width: 80px;
+            height: 100px;
+            background: var(--white);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+            border: 3px solid var(--primary-blue);
+        }
+
+        .slot-reel span {
+            display: block;
+            transition: transform 0.1s;
+        }
+
+        .slot-reel.spinning span {
+            animation: slotSpin 0.15s infinite linear;
+        }
+
+        @keyframes slotSpin {
+            0% { transform: translateY(-10px); opacity: 0.5; }
+            50% { transform: translateY(10px); opacity: 0.5; }
+            100% { transform: translateY(-10px); opacity: 0.5; }
+        }
+
+        .slot-machine.winner {
+            animation: pulse 0.5s ease 3;
+            border-color: var(--bright-red);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .gift-result {
+            animation: popIn 0.4s ease;
+            background: linear-gradient(135deg, #fef3c7, #fff);
+            padding: 1rem;
+            border-radius: 12px;
+            display: inline-block;
+            border: 2px solid var(--primary-red);
+            color: var(--primary-red);
+            font-weight: 700;
+            margin-top: 1rem;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Result & Form */
+        .hidden { display: none !important; }
+
+        .quiz-result-title {
+            font-size: 1.5rem;
+            color: var(--primary-blue);
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .quiz-recommendation {
+            background: linear-gradient(135deg, var(--light-blue), var(--white));
+            padding: 1.5rem;
+            border-radius: 15px;
+            border-left: 4px solid var(--primary-blue);
+            font-weight: 600;
+            color: var(--dark);
+            text-align: center;
+            line-height: 1.5;
+            border: 2px solid var(--light-blue);
+        }
+
+        .gift-display {
+            background: linear-gradient(135deg, #fef3c7, #fff);
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            border: 2px solid #f59e0b;
+            border-left: 4px solid #f59e0b;
+            text-align: center;
+        }
+
+        .quiz-form {
+            display: grid;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .quiz-form input {
+            padding: 1rem;
+            border: 2px solid var(--primary-blue);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .quiz-form input:focus {
+            outline: none;
+            border-color: var(--bright-blue);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .quiz-note {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 1rem;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, var(--primary-blue), var(--bright-blue));
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 30px rgba(30, 58, 138, 0.4);
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(30, 58, 138, 0.5);
+        }
+
+        .cta-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .quiz-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .quiz-header h2 {
+                font-size: 2rem;
+            }
+
+            .quiz-question {
+                font-size: 1.2rem;
+            }
+
+            .slot-reel {
+                width: 60px;
+                height: 80px;
+                font-size: 2.2rem;
+            }
+
+            .slot-machine {
+                gap: 6px;
+                padding: 15px;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-wrapper">
+        <div class="quiz-header">
+            <h2>🎯 Подбери свой формат</h2>
+            <p>Ответь на 5 вопросов — получи рекомендацию + крути барабан с подарком! 🎰</p>
+        </div>
+
+        <div class="quiz-card fade-in visible">
+            <!-- Прогресс-бар -->
+            <div class="quiz-progress">
+                <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+            </div>
+            <p class="quiz-step-counter" id="quiz-step-counter">Вопрос 1 из 5</p>
+
+            <!-- Блок вопросов -->
+            <div id="quiz-questions">
+                <h3 id="quiz-question-text" class="quiz-question"></h3>
+                <div class="quiz-options" id="quiz-options"></div>
+            </div>
+
+            <!-- Рандомайзер подарка (СЛОТ-БАРАБАН) -->
+            <div id="quiz-gift-spinner" class="hidden" style="text-align: center; padding: 2rem 0;">
+                <h3 style="color: var(--primary-blue); margin-bottom: 1rem;">🎰 Испытай удачу! Крути барабан</h3>
+                
+                <div class="slot-machine">
+                    <div class="slot-reel" id="reel1"><span>🎁</span></div>
+                    <div class="slot-reel" id="reel2"><span>💎</span></div>
+                    <div class="slot-reel" id="reel3"><span>🎁</span></div>
+                </div>
+                
+                <button class="cta-button" id="spin-btn" onclick="spinSlots()" style="margin-top: 1.5rem;">Крутить! 🎰</button>
+                <p id="slot-result" class="gift-result hidden"></p>
+            </div>
+
+            <!-- Финальная форма (скрыта) -->
+            <div id="quiz-result" class="hidden">
+                <h3 class="quiz-result-title">✨ Твоя рекомендация:</h3>
+                <p id="quiz-recommendation" class="quiz-recommendation"></p>
+                
+                <div id="gift-display" class="gift-display hidden">
+                    <strong>🎁 Твой подарок:</strong> <span id="won-gift"></span>
+                </div>
+                
+                <p style="margin: 1.5rem 0 1rem; text-align: center;">Оставь Email, чтобы активировать подарок и получить план:</p>
+                
+                <!-- ФОРМА ОТПРАВКИ НА ПОЧТУ -->
+                <form id="quiz-form" class="quiz-form" action="https://formsubmit.co/studioLEAD@yandex.ru" method="POST">
+                    <!-- Настройки FormSubmit -->
+                    <input type="hidden" name="_subject" value="🔥 Новая заявка с квиза!">
+                    <input type="hidden" name="_captcha" value="false">
+                    <input type="hidden" name="_template" value="table">
+                    <input type="hidden" name="_next" value="https://lead-studio.ru/#contact">
+                    
+                    <!-- Поля -->
+                    <input type="text" id="quiz-name" name="Имя" placeholder="Ваше имя *" required>
+                    <input type="email" id="quiz-contact" name="Email" placeholder="Ваш Email *" required>
+                    
+                    <!-- Скрытые поля с данными квиза -->
+                    <input type="hidden" id="quiz-recommendation-field" name="Рекомендация">
+                    <input type="hidden" id="quiz-gift-field" name="Подарок">
+                    <input type="hidden" id="quiz-answers-field" name="Ответы">
+                    
+                    <button type="submit" class="cta-button">Активировать подарок 🚀</button>
+                </form>
+                
+                <p class="quiz-note">🔒 Данные не передаются третьим лицам. Только для связи.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* === QUIZ LOGIC === */
+        const teenQuestions = [
+            {
+                question: "2. Какая главная цель? 🎯",
+                options: [
+                    { text: "📚 Подтянуть оценки в школе", value: "grades" },
+                    { text: "🎯 Подготовка к ОГЭ/ВПР", value: "exam" },
+                    { text: "🎬 Английский по книгам и фильмам", value: "media" },
+                    { text: "💬 Преодолеть языковой барьер", value: "speak" },
+                    { text: "🌍 Для путешествий с семьёй", value: "travel" }
+                ]
+            },
+            {
+                question: "3. Какой формат удобнее? 💬",
+                options: [
+                    { text: "👤 Индивидуально с преподавателем", value: "individual" },
+                    { text: "👥 В паре с другом/одноклассником", value: "pair" },
+                    { text: "👨‍👩‍👧 В мини-группе (3-6 человек)", value: "group" },
+                    { text: "🎮 С игровыми элементами и квестами", value: "game" },
+                    { text: "🤔 Нужна помощь с выбором", value: "help" }
+                ]
+            },
+            {
+                question: "4. Сколько времени готовы уделять? ⏱️",
+                options: [
+                    { text: "🗓️ 2 раза в неделю по 45-60 мин", value: "twice" },
+                    { text: "📅 1 раз в неделю, но плотно", value: "once" },
+                    { text: "⚡ Интенсив: чаще перед экзаменом", value: "intensive" },
+                    { text: "📆 Гибко, подстраиваемся под расписание", value: "flex" },
+                    { text: "🔄 Только выходные", value: "weekend" }
+                ]
+            },
+            {
+                question: "5. Какой текущий уровень? 📊",
+                options: [
+                    { text: "🔰 Начинаю с нуля", value: "zero" },
+                    { text: "📖 Базовый: что-то помню из школы", value: "basic" },
+                    { text: "🚀 Средний: могу общаться, но есть пробелы", value: "intermediate" },
+                    { text: "💪 Выше среднего: хочу улучшить", value: "upper" },
+                    { text: "❓ Не знаю, нужна диагностика", value: "diagnose" }
+                ]
+            }
+        ];
+
+        const adultQuestions = [
+            {
+                question: "2. Какая главная цель? 🎯",
+                options: [
+                    { text: "💼 Карьера: работа, собеседования", value: "career" },
+                    { text: "✈️ Путешествия: чувствовать себя уверенно", value: "travel" },
+                    { text: "🎬 Фильмы, сериалы, книги в оригинале", value: "media" },
+                    { text: "🧠 Саморазвитие и хобби", value: "hobby" },
+                    { text: "👨‍👩‍👧 Чтобы помогать детям с учёбой", value: "kids" }
+                ]
+            },
+            {
+                question: "3. Какой формат удобнее? 💬",
+                options: [
+                    { text: "👤 Индивидуально, под мой график", value: "individual" },
+                    { text: "👥 В паре: дешевле и есть с кем практиковаться", value: "pair" },
+                    { text: "👨‍👩‍👧 Мини-группа: атмосфера и обмен опытом", value: "group" },
+                    { text: "🌙 Вечерние занятия после работы", value: "evening" },
+                    { text: "🤔 Нужна консультация по формату", value: "help" }
+                ]
+            },
+            {
+                question: "4. Сколько времени готовы уделять? ⏱️",
+                options: [
+                    { text: "🗓️ 2 раза в неделю по 60 мин", value: "twice" },
+                    { text: "📅 1 раз в неделю, но качественно", value: "once" },
+                    { text: "⚡ Интенсив: быстро достичь цели", value: "intensive" },
+                    { text: "📆 Гибко: могу пропускать, но наверстывать", value: "flex" },
+                    { text: "🔄 Только выходные", value: "weekend" }
+                ]
+            },
+            {
+                question: "5. Какой текущий уровень? 📊",
+                options: [
+                    { text: "🔰 Начинаю с нуля", value: "zero" },
+                    { text: "📖 Вспоминаю школьный/вузовский", value: "basic" },
+                    { text: "🚀 Средний: понимаю, но говорю с трудом", value: "intermediate" },
+                    { text: "💪 Хочу свободный и беглый", value: "fluent" },
+                    { text: "❓ Не определял, нужна диагностика", value: "diagnose" }
+                ]
+            }
+        ];
+
+        const gifts = [
+            { label: "10%", text: "Скидка 10% на первый абонемент", emoji: "💰", value: "discount10" },
+            { label: "50%", text: "🔥 Скидка 50% на первый месяц!", emoji: "🎉", value: "discount50" },
+            { label: "FREE", text: "🎁 Бесплатное пробное занятие", emoji: "🎁", value: "free" },
+            { label: "5%", text: "Скидка 5% на любой курс", emoji: "🏷️", value: "discount5" },
+            { label: "25%", text: "Скидка 25% на 3 месяца обучения", emoji: "⭐", value: "discount25_3m" }
+        ];
+
+        let currentStep = 0;
+        let answers = {};
+        let userType = null;
+        let wonGift = null;
+
+        function initQuiz() {
+            loadQuestion();
+            updateProgress();
+        }
+
+        function loadQuestion() {
+            if (currentStep === 0) {
+                document.getElementById('quiz-question-text').textContent = "1. Кто будет учиться? 👥";
+                document.getElementById('quiz-step-counter').textContent = `Вопрос 1 из 5`;
+                
+                const container = document.getElementById('quiz-options');
+                container.innerHTML = '';
+                
+                const options = [
+                    { text: "👧 Ученики 10+", value: "teen" },
+                    { text: "👤 Взрослый (18+)", value: "adult" }
+                ];
+                
+                options.forEach(opt => {
+                    const btn = createOptionButton(opt);
+                    container.appendChild(btn);
+                });
+                return;
+            }
+            
+            const questions = userType === 'teen' ? teenQuestions : adultQuestions;
+            const q = questions[currentStep - 1];
+            
+            document.getElementById('quiz-question-text').textContent = q.question;
+            document.getElementById('quiz-step-counter').textContent = `Вопрос ${currentStep + 1} из 5`;
+            
+            const container = document.getElementById('quiz-options');
+            container.innerHTML = '';
+            
+            q.options.forEach(opt => {
+                const btn = createOptionButton(opt);
+                container.appendChild(btn);
+            });
+        }
+
+        function createOptionButton(opt) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-option';
+            btn.innerHTML = `<span>${opt.text}</span>`;
+            btn.onclick = (e) => {
+                e.currentTarget.classList.add('selected');
+                selectOption(opt.value);
+            };
+            return btn;
+        }
+
+        function selectOption(value) {
+            if (currentStep === 0) {
+                userType = value;
+                answers.userType = value;
+            } else {
+                answers[`q${currentStep + 1}`] = value;
+            }
+            
+            setTimeout(() => {
+                currentStep++;
+                if (currentStep < 5) {
+                    loadQuestion();
+                    updateProgress();
+                } else {
+                    showGiftSpinner();
+                }
+            }, 250);
+        }
+
+        function updateProgress() {
+            const percent = (currentStep / 5) * 100;
+            document.getElementById('quiz-progress-fill').style.width = percent + '%';
+        }
+
+        function showGiftSpinner() {
+            document.getElementById('quiz-questions').classList.add('hidden');
+            document.getElementById('quiz-progress-fill').style.width = '100%';
+            document.getElementById('quiz-step-counter').style.display = 'none';
+            document.getElementById('quiz-gift-spinner').classList.remove('hidden');
+        }
+
+        function spinSlots() {
+            const reels = [
+                document.getElementById('reel1'),
+                document.getElementById('reel2'),
+                document.getElementById('reel3')
+            ];
+            const spinBtn = document.getElementById('spin-btn');
+            const allEmojis = gifts.map(g => g.emoji);
+            
+            spinBtn.disabled = true;
+            spinBtn.style.opacity = '0.6';
+            spinBtn.textContent = "Крутим... 🎰";
+            
+            reels.forEach(reel => {
+                reel.classList.add('spinning');
+            });
+            
+            setTimeout(() => {
+                reels[0].classList.remove('spinning');
+                reels[0].querySelector('span').textContent = allEmojis[Math.floor(Math.random() * allEmojis.length)];
+                
+                setTimeout(() => {
+                    reels[1].classList.remove('spinning');
+                    reels[1].querySelector('span').textContent = allEmojis[Math.floor(Math.random() * allEmojis.length)];
+                    
+                    setTimeout(() => {
+                        reels[2].classList.remove('spinning');
+                        reels[2].querySelector('span').textContent = allEmojis[Math.floor(Math.random() * allEmojis.length)];
+                        
+                        wonGift = gifts[Math.floor(Math.random() * gifts.length)];
+                        
+                        setTimeout(() => {
+                            document.getElementById('slot-result').textContent = `🎊 Выигрыш: ${wonGift.text}!`;
+                            document.getElementById('slot-result').classList.remove('hidden');
+                            document.querySelector('.slot-machine').classList.add('winner');
+                            setTimeout(showFinalResult, 2000);
+                        }, 500);
+                        
+                    }, 600);
+                }, 600);
+            }, 1500);
+        }
+
+        function showFinalResult() {
+            document.getElementById('quiz-gift-spinner').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            
+            const rec = getRecommendation();
+            document.getElementById('quiz-recommendation').textContent = rec;
+            
+            if (wonGift) {
+                document.getElementById('won-gift').textContent = wonGift.text;
+                document.getElementById('gift-display').classList.remove('hidden');
+            }
+            
+            document.getElementById('quiz-recommendation-field').value = rec;
+            document.getElementById('quiz-gift-field').value = wonGift ? wonGift.text : 'Не выбран';
+            document.getElementById('quiz-answers-field').value = JSON.stringify(answers);
+        }
+
+        function getRecommendation() {
+            const goal = answers.q2;
+            const user = answers.userType;
+            
+            if (user === 'teen' && ['grades', 'exam'].includes(goal)) {
+                return "🎯 «Школьный трек»: подготовка к ОГЭ/ВПР, подтягивание оценок и преодоление барьеров. Индивидуально + игровые элементы для вовлечения.";
+            }
+            
+            if (goal === 'media' || (user === 'adult' && ['media', 'hobby'].includes(goal))) {
+                return "🎬 «English by Heart»: учимся через фильмы, сериалы и книги. Живой язык, культурный контекст и удовольствие от процесса!";
+            }
+            
+            return "🗣️ «Conversational Boost»: акцент на speaking, аудирование и реальные ситуации. Гибкий график под твои задачи и ритм жизни.";
+        }
+
+        document.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
